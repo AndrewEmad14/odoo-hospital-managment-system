@@ -65,7 +65,6 @@ class PatientRecord(models.Model):
             return {
                 'warning': {
                     'title': ('Warning!'),
-                    'message':('PCR has been checked'),
                 
                 }
             }
