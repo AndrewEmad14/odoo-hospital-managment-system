@@ -1,0 +1,10 @@
+<odoo> 
+    <data>
+                <record id = 'hms_tag_action' model='ir.actions.act_window'>
+                    <field name = 'name'> Tag Data </field>
+                    <field name='res_model'>hms.tag</field>
+                </record>
+                <menuitem name = 'HMS' id="hms"/>
+                <menuitem name = 'Tag' id="tag" parent = "hms" action= 'hms_tag_action'/>
+    </data>
+</odoo>

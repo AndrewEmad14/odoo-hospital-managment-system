@@ -1,0 +1,10 @@
+<odoo> 
+    <data>
+                <record id = 'hms_department_action' model='ir.actions.act_window'>
+                    <field name = 'name'> Department Data </field>
+                    <field name='res_model'>hms.department</field>
+                </record>
+                <menuitem name = 'HMS' id="hms"/>
+                <menuitem name = 'Department' id="department" parent = "hms" action= 'hms_department_action'/>
+    </data>
+</odoo>

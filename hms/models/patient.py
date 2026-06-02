@@ -1,0 +1,82 @@
+
+from odoo import models,fields,api
+from datetime import date
+from odoo.exceptions import ValidationError
+
+class PatientRecord(models.Model):
+    _name = 'hms.patient'
+    _description = 'Patient Medical Record'
+    _rec_name = 'first_name'
+    
+    first_name = fields.Char(string='First Name', required=True)
+    last_name = fields.Char(string='Last Name', required=True)
+    address = fields.Text(string='Address')
+    
+    
+    birth_date = fields.Date(string='Birth Date')
+    age = fields.Integer(string='Age')
+    
+    
+    history = fields.Html(string='History')
+    
+    cr_ratio = fields.Float(string='CR Ratio', digits=(4, 2))
+    image = fields.Binary(string='Patient Image')
+    
+
+    blood_type = fields.Selection([
+        ('a_positive', 'A+'),
+        ('a_negative', 'A-'),
+        ('b_positive', 'B+'),
+        ('b_negative', 'B-'),
+        ('ab_positive', 'AB+'),
+        ('ab_negative', 'AB-'),
+        ('o_positive', 'O+'),
+        ('o_negative', 'O-')
+    ], string='Blood Type')
+    
+    pcr = fields.Boolean(string='PCR Test Completed', default=False)
+    osd_2 = fields.Boolean(string='OSD 2 Status', default=False)
+    hms = fields.Boolean(string='HMS Enrolled', default=False)
+    state = fields.Selection([
+        ('undetermined', 'Undetermined'),
+        ('good', 'Good'),
+        ('fair', 'Fair'),
+        ('serious', 'Serious')
+    ], string='Status', default='undetermined', required=True)
+    doctor_id= fields.Many2one(
+        'hms.doctor',
+        string='Doctor'
+    )
+    department_id = fields.Many2one(
+        'hms.department', 
+        string='department'
+    )
+    department_capacity = fields.Integer(
+        string='Department Capacity',
+        related='department_id.capacity',
+        readonly=True
+    )
+    
+    @api.onchange('age')
+    def _onchange_age(self):
+        """adjust attributes based on age"""
+        if self.age and self.age <30:
+            self.pcr = True
+            return {
+                'warning': {
+                    'title': ('Warning!'),
+                    'message':('PCR has been checked'),
+                
+                }
+            }
+        else:
+            self.pcr = False
+    @api.constrains('pcr', 'cr_ratio')
+    def _check_cr_ratio(self):
+        for record in self:
+            if record.pcr and record.cr_ratio == 0.00:
+                raise ValidationError("CR Ratio cannot be 0.00 when PCR Test is completed.")
+
+
+
+

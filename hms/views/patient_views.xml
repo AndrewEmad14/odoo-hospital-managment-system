@@ -1,0 +1,45 @@
+<odoo> 
+    <data>
+        
+        <record id="hms_patient_action" model="ir.actions.act_window">
+            <field name="name">Patient Data</field>
+            <field name="res_model">hms.patient</field>
+            <field name="view_mode">list,form</field> 
+        </record>
+        <record id="view_hms_patient_form" model="ir.ui.view">
+            <field name="name">hms.patient.form</field>
+            <field name="model">hms.patient</field>
+            <field name="arch" type="xml">
+                <form string="Patient Medical Record">
+                    <sheet>
+                        <group string="Personal Information">
+                            <field name="first_name"/>
+                            <field name="last_name"/>
+                            <field name="address"/>
+                            <field name="birth_date"/>
+                            <field name="age"/>
+                        </group>
+                        <group string="Medical Information">
+                            <field name="pcr" />
+                            
+                            <field name="cr_ratio" />
+
+                            <field name="osd_2" />
+                            <field name="hms" />
+                            
+                            <field name="history" invisible="age &lt; 50"/>
+                            <field name='state' />
+                            <field name="blood_type"/>
+                            <field name="department_id" domain="[('is_opened', '=', True)]"/>
+                            <field name="department_capacity"/> 
+                            <field name="doctor_id"/>
+                        </group>
+                    </sheet>
+                </form>
+            </field>
+        </record>
+
+        <menuitem name="HMS" id="hms"/>
+        <menuitem name="Patient" id="patient" parent="hms" action="hms_patient_action"/>
+    </data>
+</odoo>
