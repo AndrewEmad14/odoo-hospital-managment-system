@@ -10,6 +10,7 @@ class PatientRecord(models.Model):
     
     first_name = fields.Char(string='First Name', required=True)
     last_name = fields.Char(string='Last Name', required=True)
+    email = fields.Char(string='Email')
     address = fields.Text(string='Address')
     
     
@@ -65,6 +66,7 @@ class PatientRecord(models.Model):
             return {
                 'warning': {
                     'title': ('Warning!'),
+                    'message':('PCR has been checked'),
                 
                 }
             }
@@ -72,6 +74,12 @@ class PatientRecord(models.Model):
             self.pcr = False
     @api.constrains('pcr', 'cr_ratio')
     def _check_cr_ratio(self):
+        for record in self:
+            if record.pcr and record.cr_ratio == 0.00:
+                raise ValidationError("CR Ratio cannot be 0.00 when PCR Test is completed.")
+            
+    @api.constrains('email')
+    def _check_email(self):
         for record in self:
             if record.pcr and record.cr_ratio == 0.00:
                 raise ValidationError("CR Ratio cannot be 0.00 when PCR Test is completed.")

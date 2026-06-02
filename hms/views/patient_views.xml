@@ -15,6 +15,8 @@
                         <group string="Personal Information">
                             <field name="first_name"/>
                             <field name="last_name"/>
+                            <field name="email"/>
+                            <field name="image" />
                             <field name="address"/>
                             <field name="birth_date"/>
                             <field name="age"/>
