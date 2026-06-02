@@ -36,6 +36,24 @@
                             <field name="department_capacity"/> 
                             <field name="doctor_id"/>
                         </group>
+                        <notebook string="Patient Logs">
+                            <page string="State Change Logs">
+                                <field name="state_logs">
+                                    <list string="State Change Logs">
+                                        <field name="log_date"/>
+                                        <field name="log_description"/>
+                                        
+                                        
+                                        
+                                        
+                                        
+                                        
+                                        
+                                        
+                                        
+                                    </list>
+                                </field>
+                            </page>
                     </sheet>
                 </form>
             </field>

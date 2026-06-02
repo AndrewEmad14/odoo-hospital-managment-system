@@ -14,8 +14,5 @@ class DoctorRecord(models.Model):
         'hms.department',
         string='department'
     )
-    tag_ids = fields.Many2many(
-        'hms.tag',
-        string='tag'
-    )
+ 
    

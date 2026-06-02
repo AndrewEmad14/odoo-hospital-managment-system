@@ -3,6 +3,14 @@ from odoo import models,fields,api
 from datetime import date
 from odoo.exceptions import ValidationError
 
+class PatientLogs(models.Model):
+    _name = 'hms.patient.logs'
+    _description = 'Patient Logs'
+    
+    patient_id = fields.Many2one('hms.patient', string='Patient')
+    log_date = fields.Datetime(string='Log Date', default=fields.Datetime.now)
+    log_description = fields.Text(string='Log Description')
+
 class PatientRecord(models.Model):
     _name = 'hms.patient'
     _description = 'Patient Medical Record'
@@ -57,7 +65,11 @@ class PatientRecord(models.Model):
         related='department_id.capacity',
         readonly=True
     )
-    
+    state_logs = fields.One2many(
+        'hms.patient.logs',
+        'patient_id',
+        string='State Change Logs'
+    )
     @api.onchange('age')
     def _onchange_age(self):
         """adjust attributes based on age"""
@@ -72,6 +84,15 @@ class PatientRecord(models.Model):
             }
         else:
             self.pcr = False
+
+    @api.onchange('state')
+    def _onchange_state(self):
+        """log state changes"""
+        self.env['hms.patient.logs'].create({
+            'patient_id': self.origin.id,
+            'log_description': f'Status changed to {self.state}'
+        })
+       
     @api.constrains('pcr', 'cr_ratio')
     def _check_cr_ratio(self):
         for record in self:
