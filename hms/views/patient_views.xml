@@ -34,26 +34,18 @@
                             <field name="blood_type"/>
                             <field name="department_id" domain="[('is_opened', '=', True)]"/>
                             <field name="department_capacity"/> 
-                            <field name="doctor_id"/>
+                            <field name="doctor_ids" widget="many2many_tags" readonly="department_id == False"/>
                         </group>
                         <notebook string="Patient Logs">
                             <page string="State Change Logs">
-                                <field name="state_logs">
-                                    <list string="State Change Logs">
+                                <field name="state_logs" readonly="1">
+                                    <list string="State Change Logs" >
                                         <field name="log_date"/>
                                         <field name="log_description"/>
-                                        
-                                        
-                                        
-                                        
-                                        
-                                        
-                                        
-                                        
-                                        
                                     </list>
                                 </field>
                             </page>
+                        </notebook>
                     </sheet>
                 </form>
             </field>

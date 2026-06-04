@@ -1,4 +1,4 @@
 from . import patient
 from . import department
 from . import doctor
-from . import tag
+from . import hms_res_partner

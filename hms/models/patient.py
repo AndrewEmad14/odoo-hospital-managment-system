@@ -1,4 +1,6 @@
 
+import re
+
 from odoo import models,fields,api
 from datetime import date
 from odoo.exceptions import ValidationError
@@ -23,7 +25,7 @@ class PatientRecord(models.Model):
     
     
     birth_date = fields.Date(string='Birth Date')
-    age = fields.Integer(string='Age')
+    age = fields.Integer(string='Age' ,compute='_compute_age', store=True)
     
     
     history = fields.Html(string='History')
@@ -52,7 +54,7 @@ class PatientRecord(models.Model):
         ('fair', 'Fair'),
         ('serious', 'Serious')
     ], string='Status', default='undetermined', required=True)
-    doctor_id= fields.Many2one(
+    doctor_ids= fields.Many2many(
         'hms.doctor',
         string='Doctor'
     )
@@ -73,25 +75,27 @@ class PatientRecord(models.Model):
     @api.onchange('age')
     def _onchange_age(self):
         """adjust attributes based on age"""
-        if self.age and self.age <30:
-            self.pcr = True
-            return {
-                'warning': {
-                    'title': ('Warning!'),
-                    'message':('PCR has been checked'),
-                
+        for record in self:
+            if record.age and record.age <30:
+                record.pcr = True
+                return {
+                    'warning': {
+                        'title': ('Warning!'),
+                        'message':('PCR has been checked'),
+                    
+                    }
                 }
-            }
-        else:
-            self.pcr = False
+            else:
+                record.pcr = False
 
     @api.onchange('state')
     def _onchange_state(self):
         """log state changes"""
-        self.env['hms.patient.logs'].create({
-            'patient_id': self.origin.id,
-            'log_description': f'Status changed to {self.state}'
-        })
+        for record in self:
+            self.env['hms.patient.logs'].create({
+                'patient_id': record._origin.id,
+                'log_description': f'Status changed to {record.state}'
+            })
        
     @api.constrains('pcr', 'cr_ratio')
     def _check_cr_ratio(self):
@@ -101,10 +105,39 @@ class PatientRecord(models.Model):
             
     @api.constrains('email')
     def _check_email(self):
+        email_regex = r"^\S+@\S+\.\S+$"
+        
+        emails_to_check = []
         for record in self:
-            if record.pcr and record.cr_ratio == 0.00:
-                raise ValidationError("CR Ratio cannot be 0.00 when PCR Test is completed.")
+            if not record.email:
+                continue  
+                
+            if not re.match(email_regex, record.email):
+                raise ValidationError(("Invalid email format."))
+                
+            emails_to_check.append(record.email)
 
+        if not emails_to_check:
+            return
+
+        existing_records = self.search([
+            ('email', 'in', emails_to_check),
+            ('id', 'not in', self.ids)
+        ])
+        
+        # 3. Raise an error if a duplicate exists anywhere in the batch
+        if existing_records:
+            raise ValidationError(("Email must be unique. This email is already used by another patient."))
+    @api.depends('birth_date')
+    def _compute_age(self):
+        today = date.today()
+        for rec in self:
+            if rec.birth_date:
+                rec.age = today.year - rec.birth_date.year - (
+                    (today.month, today.day) < (rec.birth_date.month, rec.birth_date.day)
+                )
+            else:
+                rec.age = 0
 
 
 
